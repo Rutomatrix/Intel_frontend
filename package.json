@@ -57,6 +57,7 @@
     ]
   },
   "devDependencies": {
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "react-app-rewired": "^2.2.1"
   }
 }
