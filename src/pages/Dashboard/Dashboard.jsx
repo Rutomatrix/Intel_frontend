@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Navbar from "../../components/Navbar/Navbar";
-import axios from "axios";
 import "./Dashboard.css";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   MonitorSmartphone,
   ThermometerSun,
@@ -78,10 +77,6 @@ const Dashboard = () => {
   const [activeDevices, setActiveDevices] = useState([]);
   const [showSettings, setShowSettings] = useState(false);
   const [deviceIpMapping, setDeviceIpMapping] = useState({});
-  const [deviceEndTime, setDeviceEndTime] = useState(null); // Add this line
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [popupWindows, setPopupWindows] = useState([]);
 
   const location = useLocation();
@@ -92,9 +87,46 @@ const Dashboard = () => {
     return savedTheme ? savedTheme === "dark" : true;
   });
 
-  const queryParams = new URLSearchParams(location.search);
-  const deviceIdParam = queryParams.get("device");
-  const reservationIdParam = queryParams.get("reservation");
+  // Get device data from URL parameters
+  const getDeviceDataFromURL = () => {
+    const searchParams = new URLSearchParams(location.search);
+
+    console.log(
+      "All URL parameters:",
+      Object.fromEntries(searchParams.entries())
+    );
+
+    const deviceId = searchParams.get("device");
+    const ipType = searchParams.get("ip_type");
+
+    // Create device data object with the correct parameter names
+    const deviceData = {
+      device_id: deviceId,
+      ip_type: ipType,
+      name: `Device ${deviceId}`,
+      status: "active",
+    };
+
+    console.log("Processed device data:", deviceData);
+    return deviceData;
+  };
+
+  const deviceData = getDeviceDataFromURL();
+
+  const [userData, setUserData] = useState({
+    name: "User",
+    avatar: <CircleUserRound size={30} />,
+    onLogout: () => {
+      console.log("Logging out...");
+      window.location.href = "http://localhost:3000/auth";
+    },
+  });
+
+  const toggleTheme = () => {
+    const newTheme = !isDarkTheme;
+    setIsDarkTheme(newTheme);
+    localStorage.setItem("theme", newTheme ? "dark" : "light");
+  };
 
   const driverTypes = {
     ct1_ip: { name: "CT", iconType: "ThermoCamIcon" },
@@ -113,165 +145,191 @@ const Dashboard = () => {
     pdu_ip: { name: "PDU", iconType: "Power" },
   };
 
-  const [userData, setUserData] = useState({
-    name: "",
-    avatar: <CircleUserRound size={30} />,
-    onLogout: () => console.log("Logging out..."),
-  });
+  // Generate device cards based on the selected device data
+  useEffect(() => {
+    console.log("useEffect triggered - deviceData:", deviceData);
 
-  const toggleTheme = () => {
-    const newTheme = !isDarkTheme;
-    setIsDarkTheme(newTheme);
-    localStorage.setItem("theme", newTheme ? "dark" : "light");
-  };
+    if (deviceData.device_id) {
+      console.log("Generating devices for device_id:", deviceData.device_id);
 
-  const onMinimize = (deviceId) => {
-    console.log(`Minimizing device ${deviceId}`);
-  };
+    const fetchDeviceDetails = async () => {
+      try {
+        console.log(" Fetching all devices from API");
+        
+        const response = await fetch('http://127.0.0.1:5000/api/devices', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          // credentials: 'include', // Remove this if you're not using session auth
+        });
 
-  const fetchBookedDevices = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await axios.get(
-        "http://127.0.0.1:5000/api/booked-devices"
-      );
+        console.log(" Response status:", response.status);
 
-      const responseData = response.data;
+        if (response.ok) {
+          const data = await response.json();
+          console.log("All devices data from API:", data);
+          
+          if (data.success && data.devices) {
+            // Find the specific device by device_id
+            const specificDevice = data.devices.find(
+              device => device.device_id === deviceData.device_id
+            );
+            
+            if (specificDevice) {
+              console.log("Found specific device:", specificDevice);
+              generateDeviceCards(specificDevice);
+            } else {
+              console.error("Device not found in API response");
+              console.log("Available devices:", data.devices.map(d => d.device_id));
+              // Fallback: generate basic devices from URL data
+              generateDeviceCards(deviceData);
+            }
+          } else {
+            console.error("API response format error");
+            generateDeviceCards(deviceData);
+          }
+        } else {
+          console.error(`Failed to fetch devices: ${response.status} ${response.statusText}`);
+          
+          // Try to get error message
+          try {
+            const errorData = await response.json();
+            console.error("Error details:", errorData);
+          } catch (e) {
+            console.error("No JSON error response");
+          }
+          
+          generateDeviceCards(deviceData);
+        }
+      } catch (error) {
+        console.error("Error fetching device details:", error);
+        
+        // More specific error messages
+        if (error.message.includes('Failed to fetch')) {
+          console.error(' Network error - backend server may not be running');
+        }
+        
+        // Fallback to basic device data from URL
+        console.log("Using basic device data from URL parameters");
+        generateDeviceCards(deviceData);
+      }
+    };
 
-      if (responseData.success) {
-        const booked = responseData.data.booked_devices || [];
+      const generateDeviceCards = (deviceInfo) => {
+        const driverDevices = [];
 
-        if (deviceIdParam && reservationIdParam) {
-          const matchedDevice = booked.find(
-            (dev) =>
-              dev.device.id === deviceIdParam &&
-              String(dev.id) === reservationIdParam
+        // Check each IP type and create a device card if the IP exists
+        Object.keys(driverTypes).forEach((ipType) => {
+          // For now, create devices for common types, or use the ip_type from URL
+          if (
+            deviceInfo[ipType] &&
+            deviceInfo[ipType] !== "null" &&
+            deviceInfo[ipType] !== "undefined"
+          ) {
+            const driverInfo = driverTypes[ipType];
+            console.log(`Adding device for ${ipType}:`, deviceInfo[ipType]);
+
+            driverDevices.push({
+              id: `${deviceInfo.device_id}_${ipType}`,
+              name: `Device ${deviceInfo.device_id} - ${driverInfo.name}`,
+              iconType: driverInfo.iconType,
+              ipType,
+              ipAddress: deviceInfo[ipType],
+              deviceName: deviceInfo.name || `Device ${deviceInfo.device_id}`,
+            });
+          }
+        });
+
+        // Add Rutomatrix sub-drivers if rutomatrix_ip exists
+        if (deviceInfo.rutomatrix_ip && deviceInfo.rutomatrix_ip !== "null") {
+          const rutomatrixIp = deviceInfo.rutomatrix_ip;
+          const subDrivers = [
+            { name: "Stream 1", endpoint: "stream1", icon: "VideoIcon", port: "9002" },
+            { name: "Stream 2", endpoint: "stream2", icon: "VideoIcon", port: "8080" },
+            { name: "USB File Sharing", endpoint: "usb", icon: "UsbIcon", port: "8081" },
+            { name: "System State Control & ATX", endpoint: "systemstate_atx", icon: "CpuIcon", port: "8003" },
+            { name: "Firmware Flashing", endpoint: "bias", icon: "ZapIcon", port: "5003" },
+            { name: "OS Flashing", endpoint: "os", icon: "HardDriveIcon", port: "9001" },
+            { name: "Audio Transmission", endpoint: "audio", icon: "Volume2Icon", port: "7125" },
+            { name: "Post Code Reading", endpoint: "post_code", icon: "CodeIcon", port: "5010" },
+            { name: "APC Power Control", endpoint: "apc", icon: "Cable", port: "5050" },
+            { name: "Bios Log Monitor", endpoint: "bios", icon: "FileCode", port: "1848" },
+            { name: "PDU", endpoint: "pdu", icon: "Power", port: "5000" },
+          ];
+
+          subDrivers.forEach((driver) => {
+            // For sub-drivers, use the rutomatrix IP with the specific port
+            const ipAddress = `${rutomatrixIp}:${driver.port}`;
+            
+            driverDevices.push({
+              id: `${deviceInfo.device_id}_rutomatrix_${driver.endpoint}`,
+              name: `Device ${deviceInfo.device_id} - ${driver.name}`,
+              iconType: driver.icon,
+              ipType: driver.endpoint,
+              ipAddress: ipAddress,
+              deviceName: deviceInfo.name || `Device ${deviceInfo.device_id}`,
+              isSubDriver: true, // Flag to identify sub-drivers
+              baseIp: rutomatrixIp, // Store base IP for reference
+              port: driver.port // Store port for reference
+            });
+          });
+          
+          console.log(`Added ${subDrivers.length} Rutomatrix sub-drivers`);
+        }
+
+        // If no specific IPs found but we have a device_id, create basic devices
+        if (driverDevices.length === 0 && deviceInfo.device_id) {
+          console.log("No specific IPs found, creating basic device cards");
+
+          // Create devices for the IPs that exist in the API response
+          const availableTypes = Object.keys(driverTypes).filter(ipType => 
+            deviceInfo[ipType] && deviceInfo[ipType] !== "null" && deviceInfo[ipType] !== "undefined"
           );
 
-          if (matchedDevice) {
-            setDeviceEndTime(new Date(matchedDevice.time.end));
-            setUserData((prev) => ({
-              ...prev,
-              name: matchedDevice.user?.user_name || "Unknown User",
-            }));
-
-            // Get all available IP types from the device
-            const ipTypes = Object.keys(matchedDevice.device)
-              .filter((key) => key.endsWith("_ip") && key !== "rutomatrix_ip")
-              .map((key) => key);
-
-            const driverDevices = ipTypes.map((ipType) => {
-              const driverInfo = driverTypes[ipType] || {
-                name: ipType.replace("_ip", ""),
-                iconType: "MonitorSmartphone",
-              };
-
-              return {
-                id: `${matchedDevice.device.id}_${ipType}`,
-                name: `Device ${parseInt(matchedDevice.device.id)} - ${
-                  driverInfo.name
-                }`,
+          if (availableTypes.length > 0) {
+            availableTypes.forEach((ipType) => {
+              const driverInfo = driverTypes[ipType];
+              driverDevices.push({
+                id: `${deviceInfo.device_id}_${ipType}`,
+                name: `Device ${deviceInfo.device_id} - ${driverInfo.name}`,
                 iconType: driverInfo.iconType,
                 ipType,
-                ipAddress: matchedDevice.device[ipType],
-                reservationId: matchedDevice.reservation_id,
-                deviceName: matchedDevice.device_name,
-              };
-            });
-
-            // Add Rutomatrix sub-drivers if rutomatrix_ip exists
-            if (matchedDevice.device.rutomatrix_ip) {
-              const rutomatrixIp = matchedDevice.device.rutomatrix_ip;
-              const subDrivers = [
-                { name: "Stream 1", endpoint: "stream1", icon: "VideoIcon" },
-                { name: "Stream 2", endpoint: "stream2", icon: "VideoIcon" },
-                { name: "USB File Sharing", endpoint: "usb", icon: "UsbIcon" },
-                {
-                  name: "System State Control & ATX",
-                  endpoint: "systemstate_atx",
-                  icon: "CpuIcon",
-                },
-                {
-                  name: "Firmware Flashing",
-                  endpoint: "bias",
-                  icon: "ZapIcon",
-                },
-                { name: "OS Flashing", endpoint: "os", icon: "HardDriveIcon" },
-                //{ name: "Command Prompt", endpoint: "cmd", icon: "TerminalIcon" },
-                {
-                  name: "Audio Transmission",
-                  endpoint: "audio",
-                  icon: "Volume2Icon",
-                },
-                {
-                  name: "Post Code Reading",
-                  endpoint: "post_code",
-                  icon: "CodeIcon",
-                },
-                {
-                  name: "APC Power Control",
-                  endpoint: "apc",
-                  icon: "Cable",
-                },
-                {
-                  name: "Bios Log Monitor",
-                  endpoint: "bios",
-                  icon: "FileCode",
-                },
-                {
-                  name: "PDU",
-                  endpoint: "pdu",
-                  icon: "Power",
-                },
-              ];
-
-              subDrivers.forEach((driver) => {
-                driverDevices.push({
-                  id: `${matchedDevice.device.id}_rutomatrix_${driver.endpoint}`,
-                  name: `Device ${parseInt(matchedDevice.device.id)} - ${
-                    driver.name
-                  }`,
-                  iconType: driver.icon,
-                  ipType: `${driver.endpoint}`,
-                  ipAddress: `${rutomatrixIp}/${driver.endpoint}`,
-                  reservationId: matchedDevice.reservation_id,
-                  deviceName: matchedDevice.device_name,
-                });
+                ipAddress: deviceInfo[ipType],
+                deviceName: deviceInfo.name || `Device ${deviceInfo.device_id}`,
               });
-            }
-
-            setSelectedDevices(driverDevices);
-            setDeviceIpMapping((prev) => {
-              const newMapping = { ...prev };
-              driverDevices.forEach((driver) => {
-                newMapping[driver.id] = {
-                  ip_type: driver.ipType,
-                  ip_address: driver.ipAddress,
-                  reservation_id: driver.reservationId,
-                  device_name: driver.deviceName,
-                  device_details: matchedDevice.device,
-                };
-              });
-              return newMapping;
             });
+            console.log(`Created ${availableTypes.length} devices from API data`);
           } else {
-            setError("No matching booked device found");
+            console.log("No IP data available in API response");
           }
         }
-      }
-      setLoading(false);
-    } catch (err) {
-      console.error("Error fetching booked devices:", err);
-      setError("Failed to fetch device information");
-      setLoading(false);
-    }
-  }, [deviceIdParam, reservationIdParam]);
 
-  useEffect(() => {
-    fetchBookedDevices();
-    const intervalId = setInterval(fetchBookedDevices, 10000);
-    return () => clearInterval(intervalId);
-  }, [fetchBookedDevices]);
+        console.log("Generated driver devices:", driverDevices);
+        setSelectedDevices(driverDevices);
+
+        // Update device IP mapping
+        const newMapping = {};
+        driverDevices.forEach((driver) => {
+          newMapping[driver.id] = {
+            ip_type: driver.ipType,
+            ip_address: driver.ipAddress,
+            device_name: driver.deviceName,
+            device_details: deviceInfo,
+            is_sub_driver: driver.isSubDriver || false,
+            base_ip: driver.baseIp,
+            port: driver.port
+          };
+        });
+        setDeviceIpMapping(newMapping);
+      };
+
+      fetchDeviceDetails();
+    } else {
+      console.log("No device_id found in deviceData");
+    }
+  }, [deviceData]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -289,139 +347,12 @@ const Dashboard = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    const handleMessage = (event) => {
-      if (event.data.type === "minimize") {
-        onMinimize(event.data.deviceId);
-      }
-    };
-
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, []);
-
-  // Add this useEffect to check for expired bookings
-  useEffect(() => {
-    function checkExpiredBookings() {
-      const now = new Date();
-      setPopupWindows((prev) => {
-        return prev.filter((popupInfo) => {
-          // Close window if time expired
-          if (new Date(popupInfo.endTime) <= now) {
-            try {
-              if (!popupInfo.window.closed) {
-                popupInfo.window.close();
-              }
-            } catch (e) {
-              console.error("Error closing window:", e);
-            }
-            return false; // Remove from tracking
-          }
-          return true; // Keep tracking
-        });
-      });
-    }
-
-    const interval = setInterval(checkExpiredBookings, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const openDeviceWindow = async (deviceId, ipInfo = null) => {
+  const openDeviceWindow = (deviceId, ipInfo = null) => {
     const device = selectedDevices.find((d) => d.id === deviceId);
     if (!device) {
       console.warn("No matching device found.");
       return;
     }
-
-    // Use the component's deviceEndTime state
-    if (!deviceEndTime) {
-      console.warn("No end time available for this device");
-      return;
-    }
-
-    const Timer = ({ end, deviceName, onExpired, isPopup = false }) => {
-      const timerRef = useRef(null);
-      const alertShownRef = useRef({
-        thirtyMinutes: false,
-        tenMinutes: false,
-        expired: false,
-      });
-
-      const playAlertSound = () => {
-        try {
-          const audio = new Audio(
-            "https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3"
-          );
-          audio.volume = 0.3;
-          audio.play().catch((e) => console.log("Audio play failed:", e));
-        } catch (e) {
-          console.log("Audio error:", e);
-        }
-      };
-
-      const showAlert = async (message) => {
-        return new Promise((resolve) => {
-          if (!alertShownRef.current.isAlertActive) {
-            alertShownRef.current.isAlertActive = true;
-            playAlertSound();
-            alert(message);
-            alertShownRef.current.isAlertActive = false;
-            resolve();
-          }
-        });
-      };
-
-      const startCountdown = () => {
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-        }
-
-        alertShownRef.current = {
-          thirtyMinutes: false,
-          tenMinutes: false,
-          expired: false,
-          isAlertActive: false,
-        };
-
-        timerRef.current = setInterval(async () => {
-          const now = new Date();
-          const difference = end - now;
-          const minutesLeft = Math.floor(difference / (1000 * 60));
-
-          if (difference <= 0) {
-            clearInterval(timerRef.current);
-            if (!alertShownRef.current.expired) {
-              await showAlert(`Your booking for ${deviceName} has expired!`);
-              alertShownRef.current.expired = true;
-              if (onExpired) onExpired();
-            }
-          } else if (minutesLeft === 10 && !alertShownRef.current.tenMinutes) {
-            await showAlert(`Warning: Only 10 minutes left for ${deviceName}`);
-            alertShownRef.current.tenMinutes = true;
-          } else if (
-            minutesLeft === 30 &&
-            !alertShownRef.current.thirtyMinutes
-          ) {
-            await showAlert(`Warning: Only 30 minutes left for ${deviceName}`);
-            alertShownRef.current.thirtyMinutes = true;
-          }
-        }, 1000);
-      };
-
-      useEffect(() => {
-        if (end) {
-          startCountdown();
-        }
-
-        return () => {
-          if (timerRef.current) {
-            clearInterval(timerRef.current);
-          }
-        };
-      }, [end]);
-
-      return null; // This component doesn't render anything
-    };
 
     const ipType = ipInfo?.ip_type || "";
     const ipAddress = ipInfo?.ip_address || "";
@@ -444,36 +375,6 @@ const Dashboard = () => {
     const isBios = device.name.includes("Bios");
     const isPdu = device.name.includes("PDU");
 
-    // Timer script that will receive updates from parent window
-    const timerScript = `
-    <script>
-      // Function to update timer display
-      function updateTimer(timeLeft, isLast10Minutes) {
-        const timerElement = document.getElementById('device-timer');
-        if (timerElement) {
-          timerElement.innerHTML = \`
-            <div style="display: flex; align-items: center; gap: 4px;">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span style="font-family: monospace; \${isLast10Minutes ? 'color: #ff4444; font-weight: bold;' : ''}">
-                \${timeLeft}
-              </span>
-            </div>
-          \`;
-        }
-      }
-
-      // Listen for timer updates from parent window
-      window.addEventListener('message', (event) => {
-        if (event.data.type === 'updateTimer') {
-          updateTimer(event.data.timeLeft, event.data.isLast10Minutes);
-        }
-      });
-    </script>
-  `;
-
     const postMessageScript = `
     <script>
       window.addEventListener('load', () => {
@@ -493,7 +394,6 @@ const Dashboard = () => {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -1659,7 +1559,6 @@ resetBtn.addEventListener('click', async () => {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -2021,7 +1920,6 @@ resetBtn.addEventListener('click', async () => {
   <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -2664,7 +2562,6 @@ resetBtn.addEventListener('click', async () => {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -3135,7 +3032,6 @@ resetBtn.addEventListener('click', async () => {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -3469,7 +3365,6 @@ resetBtn.addEventListener('click', async () => {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -4111,7 +4006,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
       body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -4239,7 +4133,6 @@ document.addEventListener('DOMContentLoaded', () => {
   <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
 body {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -4761,7 +4654,6 @@ body {
 <head>
   <title>${title}</title>
   ${postMessageScript}
-  ${timerScript}
   <style>
     body {
       font-family: sans-serif;
@@ -4801,7 +4693,7 @@ body {
       {
         id: deviceId,
         window: popup,
-        endTime: deviceEndTime,
+        // endTime: deviceEndTime,
       },
     ]);
 
@@ -4810,70 +4702,125 @@ body {
       alert("Please allow popups for this site");
       return;
     }
+    console.log(`Opening ${device.name} with IP: ${device.ipAddress}`);
+  };
+  // Render device cards
+  const renderDeviceCards = () => {
+    console.log(" renderDeviceCards called");
+    console.log(" deviceData.device_id:", deviceData.device_id);
+    console.log("selectedDevices length:", selectedDevices.length);
 
-    // Timer update function to send to popup
-    const updatePopupTimer = () => {
-      if (!popup.closed && deviceEndTime) {
-        const now = new Date();
-        const end = new Date(deviceEndTime);
+    if (!deviceData.device_id) {
+      console.log(" No device_id - showing no device selected message");
+      return (
+        <div className="no-device-selected">
+          <h2>No Device Selected</h2>
+          <p>Please select a device from the device management dashboard.</p>
+          <p style={{ color: "red", fontSize: "14px" }}>
+            Debug: device_id is null or undefined
+          </p>
+          <button
+            onClick={() =>
+              (window.location.href = "http://127.0.0.1:5000/dashboard")
+            }
+            className="back-to-devices-btn"
+          >
+            Back to Device Selection
+          </button>
+        </div>
+      );
+    }
 
-        // Validate the date
-        if (isNaN(end.getTime())) {
-          console.error("Invalid end time:", deviceEndTime);
-          return;
-        }
+    if (selectedDevices.length === 0) {
+      console.log("⏳ No devices generated yet - showing loading");
+      return (
+        <div className="loading-devices">
+          <div className="loading-spinner"></div>
+          <p>Loading device features...</p>
+          <p style={{ color: "orange", fontSize: "12px" }}>
+            Device ID exists but no features generated yet
+          </p>
+        </div>
+      );
+    }
 
-        const difference = end - now;
-        const minutesLeft = Math.floor(difference / (1000 * 60));
-
-        // Format time only if difference is positive
-        const timeLeft =
-          difference > 0
-            ? new Date(difference).toISOString().substr(11, 8)
-            : "00:00:00";
-
-        const isLast10Minutes = minutesLeft <= 10;
-
-        popup.postMessage(
-          {
-            type: "updateTimer",
-            timeLeft,
-            isLast10Minutes,
-          },
-          "*"
-        );
-      }
-    };
-
-    // Set up timer interval to update popup
-    const timerInterval = setInterval(updatePopupTimer, 1000);
-    updatePopupTimer(); // Initial update
-
-    const cleanup = () => {
-      clearInterval(timerInterval);
-      URL.revokeObjectURL(url);
-      setActiveDevices((prev) => prev.filter((id) => id !== deviceId));
-      setPopupWindows((prev) => prev.filter((p) => p.id !== deviceId));
-    };
-
-    popup.onbeforeunload = cleanup;
-
-    const checkPopupClosed = setInterval(() => {
-      if (popup.closed) {
-        clearInterval(checkPopupClosed);
-        cleanup();
-      }
-    }, 500);
-
-    setActiveDevices((prev) => [...prev, deviceId]);
+    console.log(" Rendering", selectedDevices.length, "device cards");
+    return (
+      <div className="devices-grid">
+        {selectedDevices.map((device) => (
+          <DeviceCard
+            key={device.id}
+            device={device}
+            isActive={activeDevices.includes(device.id)}
+            onClick={() => {
+              const ipInfo = deviceIpMapping[device.id];
+              console.log(
+                "🖱️ Clicked device:",
+                device.name,
+                "IP Info:",
+                ipInfo
+              );
+              openDeviceWindow(device.id, ipInfo);
+            }}
+            renderIcon={(type, color) => {
+              switch (type) {
+                case "MonitorSmartphone":
+                  return <MonitorSmartphone size={32} color={color} />;
+                case "ChartColumnStacked":
+                  return <ChartColumnStacked size={32} color={color} />;
+                case "ThermoCamIcon":
+                  return (
+                    <span
+                      style={{
+                        display: "flex",
+                        gap: "2px",
+                        alignItems: "center",
+                      }}
+                    >
+                      <ThermometerSun size={30} color={color} />
+                      <CameraIcon size={30} color={color} />
+                    </span>
+                  );
+                case "UsbIcon":
+                  return <UsbIcon size={32} color={color} />;
+                case "CpuIcon":
+                  return <CpuIcon size={32} color={color} />;
+                case "ZapIcon":
+                  return <ZapIcon size={32} color={color} />;
+                case "HardDriveIcon":
+                  return <HardDriveIcon size={32} color={color} />;
+                case "TerminalIcon":
+                  return <TerminalIcon size={32} color={color} />;
+                case "Volume2Icon":
+                  return <Volume2Icon size={32} color={color} />;
+                case "VideoIcon":
+                  return <VideoIcon size={32} color={color} />;
+                case "CodeIcon":
+                  return <CodeIcon size={32} color={color} />;
+                case "FileCode":
+                  return <FileCode size={32} color={color} />;
+                case "Cable":
+                  return <Cable size={32} color={color} />;
+                case "Power":
+                  return <Power size={32} color={color} />;
+                default:
+                  return <MonitorSmartphone size={32} color={color} />;
+              }
+            }}
+            isDarkTheme={isDarkTheme}
+          />
+        ))}
+      </div>
+    );
   };
 
   return (
     <div className={`dashboard-container ${isDarkTheme ? "dark-theme" : ""}`}>
+      {/* Pass device data to Navbar */}
       <Navbar
         isDarkTheme={isDarkTheme}
         toggleTheme={toggleTheme}
-        userData={{ ...userData, device_id: deviceIdParam }} // Pass the device_id from URL params
+        userData={deviceData} // Pass the device data directly
       />
 
       <div className="dashboard-header">
@@ -4913,10 +4860,7 @@ body {
 
             <button
               className={`logout-button ${isDarkTheme ? "dark" : ""}`}
-              onClick={() => {
-                userData.onLogout(); // Call logout
-                navigate("/auth"); // Redirect to /auth
-              }}
+              onClick={userData.onLogout}
             >
               Logout
             </button>
@@ -4926,71 +4870,18 @@ body {
 
       <div className="dashboard-center-wrapper">
         <div className="dashboard-content-wrapper">
-          <h1 className="dashboard-title">Device Dashboard</h1>
+          <h1 className="dashboard-title">
+            {deviceData.device_id
+              ? `Device ${deviceData.device_id} Dashboard`
+              : "Device Dashboard"}
+          </h1>
           <h2 className="dashboard-para">
-            Control and monitor your selected devices
+            {deviceData.device_id
+              ? `Control and monitor Device ${deviceData.device_id} features`
+              : "Select a device to get started"}
           </h2>
-          <div className="dashboard-content">
-            <div className="devices-grid">
-              {selectedDevices.map((device) => (
-                <DeviceCard
-                  key={device.id}
-                  device={device}
-                  isActive={activeDevices.includes(device.id)}
-                  onClick={() => {
-                    const ipInfo = deviceIpMapping[device.id];
-                    openDeviceWindow(device.id, ipInfo);
-                  }}
-                  renderIcon={(type, color) => {
-                    switch (type) {
-                      case "MonitorSmartphone":
-                        return <MonitorSmartphone size={32} color={color} />;
-                      case "ChartColumnStacked":
-                        return <ChartColumnStacked size={32} color={color} />;
-                      case "ThermoCamIcon":
-                        return (
-                          <span
-                            style={{
-                              display: "flex",
-                              gap: "2px",
-                              alignItems: "center",
-                            }}
-                          >
-                            <ThermometerSun size={30} color={color} />
-                            <CameraIcon size={30} color={color} />
-                          </span>
-                        );
-                      case "UsbIcon":
-                        return <UsbIcon size={32} color={color} />;
-                      case "CpuIcon":
-                        return <CpuIcon size={32} color={color} />;
-                      case "ZapIcon":
-                        return <ZapIcon size={32} color={color} />;
-                      case "HardDriveIcon":
-                        return <HardDriveIcon size={32} color={color} />;
-                      case "TerminalIcon":
-                        return <TerminalIcon size={32} color={color} />;
-                      case "Volume2Icon":
-                        return <Volume2Icon size={32} color={color} />;
-                      case "VideoIcon":
-                        return <VideoIcon size={32} color={color} />;
-                      case "CodeIcon":
-                        return <CodeIcon size={32} color={color} />;
-                      case "FileCode":
-                        return <FileCode size={32} color={color} />;
-                      case "Cable":
-                        return <Cable size={32} color={color} />;
-                      case "Power":
-                        return <Power size={32} color={color} />;
-                      default:
-                        return <MonitorSmartphone size={32} color={color} />;
-                    }
-                  }}
-                  isDarkTheme={isDarkTheme}
-                />
-              ))}
-            </div>
-          </div>
+
+          <div className="dashboard-content">{renderDeviceCards()}</div>
         </div>
       </div>
     </div>
