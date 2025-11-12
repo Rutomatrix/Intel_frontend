@@ -49,11 +49,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100px;
-  font-size: 16px;
-  color: #0f0f0f;
+  font-size: 14px;
+  color: #ffffff;
+  border: solid 1px #0971B3;
+  padding: 6px;
+  border-radius: 6px;
 }
 
-.device-timer {
+/* .device-timer {
   display: flex;
   align-items: center;
   margin-right: 20px;
@@ -71,12 +74,12 @@
   align-items: center;
   font-weight: 600;
   color: #0971b5;
-}
-
+} */
+/* 
 .last-10-minutes {
   color: red;
   animation: blink 1s step-start infinite;
-}
+} */
 
 @keyframes blink {
   50% { opacity: 0; }

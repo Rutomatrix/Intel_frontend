@@ -935,7 +935,7 @@ const Dashboard = () => {
       <div class="device-info">
         <div class="device-name-row">
           <div class="device-name">${device.name}</div>
-          <div id="device-timer"></div>
+           <div id="device-timer"></div>
         </div>
         <div class="ip-display">
           IP: ${ipAddress || "Not available"}
@@ -1780,7 +1780,7 @@ resetBtn.addEventListener('click', async () => {
       <div class="device-info">
         <div class="device-name-row">
           <div class="device-name">${device.name}</div>
-          <div id="device-timer">--:--:--</div>
+           <div id="device-timer"></div>
         </div>
       </div>
       <div class="controls">
@@ -3639,7 +3639,7 @@ resetBtn.addEventListener('click', async () => {
     <div class="device-info">
       <div class="device-name-row">
         <div class="device-name">${device.name}</div>
-        <div id="device-timer">--:--:--</div>
+        <div id="device-timer"></div>
       </div>
     </div>
     <div class="header-controls">
@@ -4089,7 +4089,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="device-info">
           <div class="device-name-row">
             <div class="device-name">${device.name}</div>
-            <div id="device-timer">--:--:--</div>
+             <div id="device-timer"></div>
           </div>
         </div>
       </div>
@@ -4460,7 +4460,7 @@ body {
         <div class="device-info">
           <div class="device-name-row">
             <div class="device-name">${device.name}</div>
-            <div id="device-timer">--:--:--</div>
+            <div id="device-timer"></div>
           </div>
         </div>
         <div class="controls">
@@ -4665,7 +4665,7 @@ body {
 </head>
 <body>
   <h2>Welcome to ${device.name}</h2>
-  <div id="device-timer">--:--:--</div>
+   <div id="device-timer"></div>
   <div class="ip-container">
     <h3>Device IP Address:</h3>
     <div>
@@ -4871,13 +4871,11 @@ body {
       <div className="dashboard-center-wrapper">
         <div className="dashboard-content-wrapper">
           <h1 className="dashboard-title">
-            {deviceData.device_id
-              ? `Device ${deviceData.device_id} Dashboard`
-              : "Device Dashboard"}
+            {`Device Dashboard`}
           </h1>
           <h2 className="dashboard-para">
             {deviceData.device_id
-              ? `Control and monitor Device ${deviceData.device_id} features`
+              ? `Control and monitor your selected devices`
               : "Select a device to get started"}
           </h2>
 

@@ -27,23 +27,21 @@ const Navbar = ({ isDarkTheme, toggleTheme, userData }) => {
         <div className="navbar-right">
           <button className="back-button" onClick={handleBackToDashboard}>
             <ChevronLeft size={20} className="back-icon" />
-            <span className="back-text">Back to Devices</span>
+            <span className="back-text">Back</span>
           </button>
 
           {deviceDetails ? (
             <div className="device-info-container">
               <div className="device-details">
-                <span className="device-name">
+                <span className="Device-name">
                   Device: {deviceDetails.device_id}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="device-error">
-              No device selected
-            </div>
+            <div className="device-error">No device selected</div>
           )}
-          
+
           <img src={tessolveLogo} alt="Tessolve Logo" className="logo" />
         </div>
       </header>
