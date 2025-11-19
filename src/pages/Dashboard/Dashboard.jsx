@@ -257,6 +257,7 @@ const Dashboard = () => {
             { name: "APC Power Control", endpoint: "apc", icon: "Cable", port: "5050" },
             { name: "Bios Log Monitor", endpoint: "bios", icon: "FileCode", port: "1848" },
             { name: "PDU", endpoint: "pdu", icon: "Power", port: "5000" },
+            { name: "Python SV", endpoint: "pythonsv", icon: "Cable", port: "5050" },
           ];
 
           subDrivers.forEach((driver) => {
@@ -374,6 +375,7 @@ const Dashboard = () => {
     const isApc = device.name.includes("APC");
     const isBios = device.name.includes("Bios");
     const isPdu = device.name.includes("PDU");
+    const isSV = device.name.includes("SV");
 
     const postMessageScript = `
     <script>
@@ -3982,7 +3984,8 @@ document.addEventListener('DOMContentLoaded', () => {
       isFirmware ||
       isApc ||
       isBios ||
-      isPdu
+      isPdu ||
+      isSV
     ) {
       let deviceIp = device.ipAddress.split("/")[0];
       let iframeURL = "";
@@ -3998,7 +4001,9 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (isBios) {
         iframeURL = `http://${deviceIp}:1848/`;
       } else if (isPdu) {
-        iframeURL = `http://100.68.91.58:5000/`;
+        iframeURL = `http://172.16.38.41:5123`;
+      } else if (isSV) {
+        iframeURL = `http://172.16.38.41:5123`;
       }
 
       popupHTML = `<!DOCTYPE html>
@@ -4648,7 +4653,102 @@ body {
  
 </body>
 </html>`;
-    } else {
+//     } else if (isSV) {
+//       popupHTML = `<!DOCTYPE html>
+// <html lang="en">
+// <head>
+// <meta charset="UTF-8">
+// <title>Raspberry Pi Web Terminal</title>
+// <meta name="viewport" content="width=device-width, initial-scale=1.0">
+// <style>
+//     body {
+//         background: #121212;
+//         color: #fff;
+//         font-family: "Segoe UI", sans-serif;
+//         padding: 20px;
+//     }
+//     h2 {
+//         margin-bottom: 15px;
+//     }
+//     #terminal-box {
+//         width: 100%;
+//         height: 350px;
+//         background: #000;
+//         color: #00ff00;
+//         padding: 10px;
+//         border-radius: 8px;
+//         overflow-y: auto;
+//         font-family: monospace;
+//         font-size: 14px;
+//         margin-top: 20px;
+//         white-space: pre-wrap;
+//     }
+//     input[type="text"] {
+//         width: 80%;
+//         padding: 10px;
+//         border-radius: 5px;
+//         border: none;
+//         margin-right: 10px;
+//         font-size: 16px;
+//     }
+//     button {
+//         padding: 10px 20px;
+//         background: #2b82ff;
+//         border: none;
+//         border-radius: 5px;
+//         color: white;
+//         cursor: pointer;
+//         font-size: 16px;
+//     }
+//     button:hover {
+//         background: #176ce6;
+//     }
+// </style>
+// </head>
+// <body>
+
+// <h2>Raspberry Pi Web Terminal</h2>
+
+// <div>
+//     <input type="text" id="commandInput" placeholder="Enter command...">
+//     <button onclick="runCommand()">Run</button>
+// </div>
+
+// <div id="terminal-box">Output will appear here...</div>
+
+// <script>
+// async function runCommand() {
+//     const cmd = document.getElementById("commandInput").value.trim();
+//     if (!cmd) return alert("Please enter a command");
+
+//     document.getElementById("terminal-box").innerText = "Running...";
+
+//     try {
+//         const response = await fetch("http://172.16.38.41:5123/api/run-command", {
+//             method: "POST",
+//             headers: { "Content-Type": "application/json" },
+//             body: JSON.stringify({ command: cmd })
+//         });
+
+//         const result = await response.json();
+
+//         if (result.error) {
+//             document.getElementById("terminal-box").innerText =
+//                 "ERROR:\n" + result.error;
+//         } else {
+//             document.getElementById("terminal-box").innerText = result.output;
+//         }
+//     } catch (err) {
+//         document.getElementById("terminal-box").innerText =
+//             "Failed to reach server.\n" + err;
+//     }
+// }
+// </script>
+
+// </body>
+// </html>
+// `;
+//     } else {
       popupHTML = `<!DOCTYPE html>
 <html>
 <head>
