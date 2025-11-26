@@ -129,19 +129,19 @@ const Dashboard = () => {
   };
 
   const driverTypes = {
-    ct1_ip: { name: "CT", iconType: "ThermoCamIcon" },
+    // ct1_ip: { name: "CT", iconType: "ThermoCamIcon" },
     pc_ip: { name: "Virtual Desk", iconType: "MonitorSmartphone" },
-    pulse1_ip: { name: "Pulse", iconType: "ChartColumnStacked" },
+    // pulse1_ip: { name: "Pulse", iconType: "ChartColumnStacked" },
     usb_ip: { name: "USB File Sharing", iconType: "UsbIcon" },
     system_ip: { name: "System State Control & ATX", iconType: "CpuIcon" },
     bias_ip: { name: "Firm Flashing", iconType: "ZapIcon" },
     os_ip: { name: "OS Flashing", iconType: "HardDriveIcon" },
-    cmd_ip: { name: "Command Prompt", iconType: "TerminalIcon" },
+    // cmd_ip: { name: "Command Prompt", iconType: "TerminalIcon" },
     audio_ip: { name: "Audio Transmission", iconType: "Volume2Icon" },
-    stream1_ip: { name: "Stream 1", iconType: "VideoIcon" },
-    stream2_ip: { name: "Stream 2", iconType: "VideoIcon" },
+    // stream1_ip: { name: "Stream 1", iconType: "VideoIcon" },
+    // stream2_ip: { name: "Stream 2", iconType: "VideoIcon" },
     postcode_ip: { name: "Post Code Reading", iconType: "CodeIcon" },
-    rutomatrix_ip: { name: "Rutomatrix", iconType: "MonitorSmartphone" },
+    // rutomatrix_ip: { name: "Rutomatrix", iconType: "MonitorSmartphone" },
     pdu_ip: { name: "PDU", iconType: "Power" },
   };
 
@@ -246,15 +246,15 @@ const Dashboard = () => {
         if (deviceInfo.rutomatrix_ip && deviceInfo.rutomatrix_ip !== "null") {
           const rutomatrixIp = deviceInfo.rutomatrix_ip;
           const subDrivers = [
-            { name: "Stream 1", endpoint: "stream1", icon: "VideoIcon", port: "9002" },
-            { name: "Stream 2", endpoint: "stream2", icon: "VideoIcon", port: "8080" },
+            // { name: "Stream 1", endpoint: "stream1", icon: "VideoIcon", port: "9002" },
+            // { name: "Stream 2", endpoint: "stream2", icon: "VideoIcon", port: "8080" },
             { name: "USB File Sharing", endpoint: "usb", icon: "UsbIcon", port: "8081" },
             { name: "System State Control & ATX", endpoint: "systemstate_atx", icon: "CpuIcon", port: "8003" },
             { name: "Firmware Flashing", endpoint: "bias", icon: "ZapIcon", port: "5003" },
             { name: "OS Flashing", endpoint: "os", icon: "HardDriveIcon", port: "9001" },
-            { name: "Audio Transmission", endpoint: "audio", icon: "Volume2Icon", port: "7125" },
+            // { name: "Audio Transmission", endpoint: "audio", icon: "Volume2Icon", port: "7125" },
             { name: "Post Code Reading", endpoint: "post_code", icon: "CodeIcon", port: "5010" },
-            { name: "APC Power Control", endpoint: "apc", icon: "Cable", port: "5050" },
+            // { name: "APC Power Control", endpoint: "apc", icon: "Cable", port: "5050" },
             { name: "Bios Log Monitor", endpoint: "bios", icon: "FileCode", port: "1848" },
             { name: "PDU", endpoint: "pdu", icon: "Power", port: "5000" },
             { name: "Python SV", endpoint: "pythonsv", icon: "Cable", port: "5050" },
@@ -389,6 +389,7 @@ const Dashboard = () => {
   `;
 
     let popupHTML = "";
+    let intel_ip = '10.208.57.68'
 
     if (isCT) {
       popupHTML = `<!DOCTYPE html>
@@ -1916,7 +1917,7 @@ resetBtn.addEventListener('click', async () => {
 </body>
 </html>`;
     } else if (isPC) {
-      const ip_add = "100.109.50.57";
+      const ip_add = intel_ip;
       popupHTML = `<!DOCTYPE html>
   <html>
   <head>
@@ -2534,7 +2535,7 @@ resetBtn.addEventListener('click', async () => {
         
         console.log('Sending shortcut:', action);
 
-        fetch(\`http://100.109.50.57:5000/shortcut/\${action}\`, {
+        fetch(\`http://\${intel_ip}:5000/shortcut/\${action}\`, {
           method: "POST",
           headers: { "Content-Type": "application/json" }
         })
@@ -3028,7 +3029,7 @@ resetBtn.addEventListener('click', async () => {
 </body>
 </html>`;
     } else if (isOs) {
-      const ip_add = "100.109.50.57";
+      const ip_add = intel_ip;
       popupHTML = `<!DOCTYPE html>
 <html>
 <head>
@@ -3984,26 +3985,23 @@ document.addEventListener('DOMContentLoaded', () => {
       isFirmware ||
       isApc ||
       isBios ||
-      isPdu ||
-      isSV
+      isPdu
     ) {
-      let deviceIp = device.ipAddress.split("/")[0];
+      let deviceIp = intel_ip;
       let iframeURL = "";
 
       if (isSystemInfo) {
-        iframeURL = `http://${deviceIp}:8003/`;
+        iframeURL = `http://10.208.57.159:3333/`;
       } else if (isUsbSharing) {
-        iframeURL = `http://100.112.10.66:8081/`;
+        iframeURL = `http://10.208.57.73:8081/`;
       } else if (isFirmware) {
         iframeURL = `http://${deviceIp}:5003/`;
       } else if (isApc) {
         iframeURL = `http://${deviceIp}:5050/`;
       } else if (isBios) {
-        iframeURL = `http://${deviceIp}:1848/`;
+        iframeURL = `http://10.208.57.68:1818/`;
       } else if (isPdu) {
-        iframeURL = `http://172.16.38.41:5123`;
-      } else if (isSV) {
-        iframeURL = `http://172.16.38.41:5123`;
+        iframeURL = `http://${deviceIp}:3334`;
       }
 
       popupHTML = `<!DOCTYPE html>
@@ -4749,6 +4747,178 @@ body {
 // </html>
 // `;
 //     } else {
+      popupHTML = `<!DOCTYPE html>
+<html>
+<head>
+  <title>${title}</title>
+  ${postMessageScript}
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 40px;
+      background: #f0f0f0;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h2>Welcome to ${device.name}</h2>
+   <div id="device-timer"></div>
+  <div class="ip-container">
+    <h3>Device IP Address:</h3>
+    <div>
+    <div class="ip-item">
+      <span class="ip-type">${device.ipType}:</span> 
+      <span>${ipAddress || "Not available"}</span>
+    </div>
+  </div>
+</body>
+</html>`;
+    }  else if (isSV) {
+  const svURL = 'https://10.208.57.80:4200/';
+
+  popupHTML = `<!DOCTYPE html>
+<html>
+<head>
+  <title>${title}</title>
+  ${postMessageScript}
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #121212;
+      color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .three-drivers-container {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      box-sizing: border-box;
+      max-width: 2000px;
+      margin: 80px auto 0 auto; /* pushes content below fixed header */
+      align-items: center;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #1E1E1E;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      right: 15px;
+      z-index: 10;
+    }
+
+    .device-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .device-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #device-timer {
+      margin-left: 10px;
+    }
+
+    .device-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #FF6A00;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+      word-break: break-word;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .message {
+      font-size: 1.1rem;
+      color: #f44336;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    /* White box around the old terminal */
+    .terminal-wrapper {
+      width: 100%;
+      max-width: 2000px;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.6);
+      padding: 8px;
+      box-sizing: border-box;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100vh - 170px); /* below header, similar to second UI */
+      border: none;
+      background: #FFFFFF; /* old terminal area in white */
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="three-drivers-container">
+    <div class="header">
+      <div class="device-info">
+        <div class="device-name-row">
+          <div class="device-name">${device.name}</div>
+          <div id="device-timer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal-wrapper">
+      <div id="message" class="message"></div>
+      <iframe id="content-frame" src=""></iframe>
+    </div>
+  </div>
+
+  <script>
+    const iframe = document.getElementById('content-frame');
+    const messageDiv = document.getElementById('message');
+    const url = '${svURL}';
+
+    if (!url) {
+      messageDiv.textContent = 'Unable to get response from the API';
+    } else {
+      iframe.src = url;
+
+      let timeout = setTimeout(() => {
+        messageDiv.textContent = 'Error: Command timed out';
+        iframe.style.display = 'none';
+      }, 5000); // 5 seconds timeout like your second UI
+
+      iframe.onload = () => {
+        clearTimeout(timeout);
+        iframe.style.display = 'block';
+        messageDiv.style.display = 'none';
+      };
+
+      iframe.onerror = () => {
+        clearTimeout(timeout);
+        messageDiv.textContent = 'Error: Command timed out';
+      };
+    }
+  </script>
+</body>
+</html>`;
+}
+ else {
       popupHTML = `<!DOCTYPE html>
 <html>
 <head>
