@@ -390,6 +390,7 @@ const Dashboard = () => {
 
     let popupHTML = "";
     let intel_ip = '10.208.57.68'
+    let pythonSv_Ip = '10.208.57.80'
 
     if (isCT) {
       popupHTML = `<!DOCTYPE html>
@@ -1014,16 +1015,16 @@ const Dashboard = () => {
 <script>
     document.addEventListener('DOMContentLoaded', () => {
       // API Endpoints
-      const startCameraAPI = "http://100.113.17.55:8000/start-camera";
-      const stopCameraAPI = "http://100.113.17.55:8000/stop-camera";
-      const startThermalAPI = "http://100.113.17.55:8000/start-thermal";
-      const stopThermalAPI = "http://100.113.17.55:8000/stop-thermal";
-      const cameraFeedAPI = "http://100.113.17.55:8001/camera.mjpg";
-      const thermalFeedAPI = "http://100.113.17.55:8002/thermal";
-      const cameraVerifiedAPI = "http://100.113.17.55:8001/camera_verified";
-      const thermalVerifiedAPI = "http://100.113.17.55:8002/thermal_verified";
-      const startServoAPI = "http://100.113.17.55:8000/start-servo";
-      const stopServoAPI = "http://100.113.17.55:8000/stop-servo";
+      const startCameraAPI = "http://${intel_ip}:8000/start-camera";
+      const stopCameraAPI = "http://${intel_ip}:8000/stop-camera";
+      const startThermalAPI = "http://${intel_ip}:8000/start-thermal";
+      const stopThermalAPI = "http://${intel_ip}:8000/stop-thermal";
+      const cameraFeedAPI = "http://${intel_ip}:8001/camera.mjpg";
+      const thermalFeedAPI = "http://${intel_ip}:8002/thermal";
+      const cameraVerifiedAPI = "http://${intel_ip}:8001/camera_verified";
+      const thermalVerifiedAPI = "http://${intel_ip}:8002/thermal_verified";
+      const startServoAPI = "http://${intel_ip}:8000/start-servo";
+      const stopServoAPI = "http://${intel_ip}:8000/stop-servo";
       const panel = document.getElementById('servo-panel');
       const angleDisplay = document.getElementById('angle-display');
 
@@ -1399,7 +1400,7 @@ resetBtn.addEventListener('click', async () => {
       
     
     //Servo Control Script
-    const SERVER = "http://100.113.17.55:8003";  //RPi backend URL
+    const SERVER = "http://${intel_ip}:8003";  //RPi backend URL
 
     let servoRunning = false;  // Track state
 
@@ -1829,7 +1830,7 @@ resetBtn.addEventListener('click', async () => {
       const fullscreenBtn = document.getElementById('fullscreen-btn');
       const fullscreenIcon = document.getElementById('fullscreen-icon');
       const pulseViewerContainer = document.getElementById('pulse-viewer-container');
-      const ipAddress = "${ipAddress}";
+      const ipAddress = "${intel_ip}";
  
       function showAlert(type, message) {
         const alertDiv = document.createElement('div');
@@ -1883,7 +1884,7 @@ resetBtn.addEventListener('click', async () => {
             '</div>';
             
           try {
-            pulseViewerIframe.src = 'http://100.120.49.21/pulseview/';
+            pulseViewerIframe.src = 'http://${intel_ip}/pulseview/';
             pulseViewerIframe.onload = () => {
               pulseViewerFeed.style.display = 'none';
               pulseViewerIframe.style.display = 'block';
@@ -3746,7 +3747,7 @@ const AudioStreamPage = () => {
     try {
       let apiUrl;
       if (selected === "HDMI") {
-        apiUrl = "http://100.78.188.92:7125/audio";
+        apiUrl = "http://${intel_ip}:7125/audio";
       } else if (selected === "Bluetooth") {
         apiUrl = "YOUR_BLUETOOTH_ENDPOINT";
       }
@@ -3991,15 +3992,15 @@ document.addEventListener('DOMContentLoaded', () => {
       let iframeURL = "";
 
       if (isSystemInfo) {
-        iframeURL = `http://10.208.57.159:3333/`;
+        iframeURL = `http://${intel_ip}:3333/`;
       } else if (isUsbSharing) {
-        iframeURL = `http://10.208.57.73:8081/`;
+        iframeURL = `http://${intel_ip}:8081/`;
       } else if (isFirmware) {
         iframeURL = `http://${deviceIp}:5003/`;
       } else if (isApc) {
         iframeURL = `http://${deviceIp}:5050/`;
       } else if (isBios) {
-        iframeURL = `http://10.208.57.68:1818/`;
+        iframeURL = `http://${intel_ip}:1800`;
       } else if (isPdu) {
         iframeURL = `http://${deviceIp}:3334`;
       }
@@ -4514,7 +4515,7 @@ body {
       postcodeList.innerHTML = '';
       cursor.style.display = 'block';
      
-      fetch('http://100.109.50.57:5010/get_data')
+      fetch('http://${intel_ip}:5010/get_data')
         .then(response => response.json())
         .then(data => {
           statusMessage.textContent = 'Started reading...';
@@ -4533,7 +4534,7 @@ body {
     function pollForUpdates() {
       if (!isPolling) return;
      
-      fetch('http://100.109.50.57:5010/poll_data')
+      fetch('http://${intel_ip}:5010/poll_data')
         .then(response => response.json())
         .then(data => {
           // Clear the list and add all postcodes
@@ -4606,7 +4607,7 @@ body {
       refreshBtn.classList.add('loading');
  
       try {
-        const response = await fetch('http://100.109.50.57:8001/power/reset', {
+        const response = await fetch('http://${intel_ip}:8001/power/reset', {
           method: 'GET',
         });
  
@@ -4651,131 +4652,8 @@ body {
  
 </body>
 </html>`;
-//     } else if (isSV) {
-//       popupHTML = `<!DOCTYPE html>
-// <html lang="en">
-// <head>
-// <meta charset="UTF-8">
-// <title>Raspberry Pi Web Terminal</title>
-// <meta name="viewport" content="width=device-width, initial-scale=1.0">
-// <style>
-//     body {
-//         background: #121212;
-//         color: #fff;
-//         font-family: "Segoe UI", sans-serif;
-//         padding: 20px;
-//     }
-//     h2 {
-//         margin-bottom: 15px;
-//     }
-//     #terminal-box {
-//         width: 100%;
-//         height: 350px;
-//         background: #000;
-//         color: #00ff00;
-//         padding: 10px;
-//         border-radius: 8px;
-//         overflow-y: auto;
-//         font-family: monospace;
-//         font-size: 14px;
-//         margin-top: 20px;
-//         white-space: pre-wrap;
-//     }
-//     input[type="text"] {
-//         width: 80%;
-//         padding: 10px;
-//         border-radius: 5px;
-//         border: none;
-//         margin-right: 10px;
-//         font-size: 16px;
-//     }
-//     button {
-//         padding: 10px 20px;
-//         background: #2b82ff;
-//         border: none;
-//         border-radius: 5px;
-//         color: white;
-//         cursor: pointer;
-//         font-size: 16px;
-//     }
-//     button:hover {
-//         background: #176ce6;
-//     }
-// </style>
-// </head>
-// <body>
-
-// <h2>Raspberry Pi Web Terminal</h2>
-
-// <div>
-//     <input type="text" id="commandInput" placeholder="Enter command...">
-//     <button onclick="runCommand()">Run</button>
-// </div>
-
-// <div id="terminal-box">Output will appear here...</div>
-
-// <script>
-// async function runCommand() {
-//     const cmd = document.getElementById("commandInput").value.trim();
-//     if (!cmd) return alert("Please enter a command");
-
-//     document.getElementById("terminal-box").innerText = "Running...";
-
-//     try {
-//         const response = await fetch("http://172.16.38.41:5123/api/run-command", {
-//             method: "POST",
-//             headers: { "Content-Type": "application/json" },
-//             body: JSON.stringify({ command: cmd })
-//         });
-
-//         const result = await response.json();
-
-//         if (result.error) {
-//             document.getElementById("terminal-box").innerText =
-//                 "ERROR:\n" + result.error;
-//         } else {
-//             document.getElementById("terminal-box").innerText = result.output;
-//         }
-//     } catch (err) {
-//         document.getElementById("terminal-box").innerText =
-//             "Failed to reach server.\n" + err;
-//     }
-// }
-// </script>
-
-// </body>
-// </html>
-// `;
-//     } else {
-      popupHTML = `<!DOCTYPE html>
-<html>
-<head>
-  <title>${title}</title>
-  ${postMessageScript}
-  <style>
-    body {
-      font-family: sans-serif;
-      padding: 40px;
-      background: #f0f0f0;
-      color: #333;
-    }
-  </style>
-</head>
-<body>
-  <h2>Welcome to ${device.name}</h2>
-   <div id="device-timer"></div>
-  <div class="ip-container">
-    <h3>Device IP Address:</h3>
-    <div>
-    <div class="ip-item">
-      <span class="ip-type">${device.ipType}:</span> 
-      <span>${ipAddress || "Not available"}</span>
-    </div>
-  </div>
-</body>
-</html>`;
     }  else if (isSV) {
-  const svURL = 'https://10.208.57.80:4200/';
+  const svURL = `https://${pythonSv_Ip}:4200/`;
 
   popupHTML = `<!DOCTYPE html>
 <html>
