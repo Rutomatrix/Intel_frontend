@@ -96,19 +96,19 @@ const Dashboard = () => {
   const reservationIdParam = queryParams.get("reservation");
 
   const driverTypes = {
-    ct1_ip: { name: "CT", iconType: "ThermoCamIcon" },
+    // ct1_ip: { name: "CT", iconType: "ThermoCamIcon" },
     pc_ip: { name: "Virtual Desk", iconType: "MonitorSmartphone" },
-    pulse1_ip: { name: "Pulse", iconType: "ChartColumnStacked" },
+    // pulse1_ip: { name: "Pulse", iconType: "ChartColumnStacked" },
     usb_ip: { name: "USB File Sharing", iconType: "UsbIcon" },
     system_ip: { name: "System State Control & ATX", iconType: "CpuIcon" },
     bias_ip: { name: "Firm Flashing", iconType: "ZapIcon" },
     os_ip: { name: "OS Flashing", iconType: "HardDriveIcon" },
-    cmd_ip: { name: "Command Prompt", iconType: "TerminalIcon" },
-    audio_ip: { name: "Audio Transmission", iconType: "Volume2Icon" },
+    // cmd_ip: { name: "Command Prompt", iconType: "TerminalIcon" },
+    // audio_ip: { name: "Audio Transmission", iconType: "Volume2Icon" },
     stream1_ip: { name: "Stream 1", iconType: "VideoIcon" },
     stream2_ip: { name: "Stream 2", iconType: "VideoIcon" },
     postcode_ip: { name: "Post Code Reading", iconType: "CodeIcon" },
-    rutomatrix_ip: { name: "Rutomatrix", iconType: "MonitorSmartphone" },
+    // rutomatrix_ip: { name: "Rutomatrix", iconType: "MonitorSmartphone" },
   };
 
   const [userData, setUserData] = useState({
@@ -196,21 +196,21 @@ const Dashboard = () => {
                 },
                 { name: "OS Flashing", endpoint: "os", icon: "HardDriveIcon" },
                 //{ name: "Command Prompt", endpoint: "cmd", icon: "TerminalIcon" },
-                {
-                  name: "Audio Transmission",
-                  endpoint: "audio",
-                  icon: "Volume2Icon",
-                },
+                // {
+                //   name: "Audio Transmission",
+                //   endpoint: "audio",
+                //   icon: "Volume2Icon",
+                // },
                 {
                   name: "Post Code Reading",
                   endpoint: "post_code",
                   icon: "CodeIcon",
                 },
-                {
-                  name: "APC Power Control",
-                  endpoint: "apc",
-                  icon: "Cable",
-                },
+                // {
+                //   name: "APC Power Control",
+                //   endpoint: "apc",
+                //   icon: "Cable",
+                // },
                 {
                   name: "Bios Log Monitor",
                   endpoint: "bios",
@@ -2007,7 +2007,7 @@ resetBtn.addEventListener('click', async () => {
 </body>
 </html>`;
     } else if (isPC) {
-      const ip_add = "100.109.50.57";
+      const ip_add = "100.88.75.90";
       popupHTML = `<!DOCTYPE html>
   <html>
   <head>
@@ -2543,7 +2543,7 @@ resetBtn.addEventListener('click', async () => {
         document.addEventListener("mousemove", (e) => {
           if (document.pointerLockElement === video) {
             let [dx, dy] = smoothMouseDelta(e.movementX, e.movementY);
-            fetch("http://${ip_add}:5000/mouse", {
+            fetch("http://100.88.75.90:5000/mouse", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ x: dx, y: dy, buttons: e.buttons, wheel: 0 })
@@ -2553,7 +2553,7 @@ resetBtn.addEventListener('click', async () => {
 
         document.addEventListener("mousedown", (e) => {
           if (document.pointerLockElement === video) {
-            fetch("http://${ip_add}:5000/mouse", {
+            fetch("http://100.88.75.90:5000/mouse", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ x: 0, y: 0, buttons: (1 << e.button), wheel: 0 })
@@ -2563,7 +2563,7 @@ resetBtn.addEventListener('click', async () => {
 
         document.addEventListener("mouseup", (e) => {
           if (document.pointerLockElement === video) {
-            fetch("http://${ip_add}:5000/mouse", {
+            fetch("http://100.88.75.90:5000/mouse", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ x: 0, y: 0, buttons: 0, wheel: 0 })
@@ -2573,7 +2573,7 @@ resetBtn.addEventListener('click', async () => {
 
         document.addEventListener("wheel", (e) => {
           if (document.pointerLockElement === video) {
-            fetch("http://${ip_add}:5000/mouse", {
+            fetch("http://100.88.75.90:5000/mouse", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ x: 0, y: 0, buttons: 0, wheel: e.deltaY > 0 ? 0xFF : 0x01 })
@@ -2626,7 +2626,7 @@ resetBtn.addEventListener('click', async () => {
         
         console.log('Sending shortcut:', action);
 
-        fetch(\`http://100.109.50.57:5000/shortcut/\${action}\`, {
+        fetch(\`http://100.88.75.90:5000/shortcut/\${action}\`, {
           method: "POST",
           headers: { "Content-Type": "application/json" }
         })
@@ -2642,7 +2642,7 @@ resetBtn.addEventListener('click', async () => {
 </body>
 </html>`;
     } else if (isStream1 || isStream2) {
-      const ip_add = "100.109.50.57";
+      const ip_add = "100.88.75.90";
       const streamPort = isStream1 ? "9003" : "8888";
       const streamHost = isStream1 ? "9002" : "8080";
 
@@ -3121,7 +3121,7 @@ resetBtn.addEventListener('click', async () => {
 </body>
 </html>`;
     } else if (isOs) {
-      const ip_add = "100.109.50.57";
+      const ip_add = "100.80.75.90";
       popupHTML = `<!DOCTYPE html>
 <html>
 <head>
@@ -3375,7 +3375,7 @@ resetBtn.addEventListener('click', async () => {
 
     function fetchList() {
       document.getElementById("status").textContent = "Loading ISO files...";
-      fetch("http://${ip_add}:9001/list")
+      fetch("http://100.88.75.90:9001/list")
         .then(res => res.json())
         .then(data => {
           const ul = document.getElementById("isoList");
@@ -3417,7 +3417,7 @@ resetBtn.addEventListener('click', async () => {
 
       document.getElementById("status").textContent = \`Mounting \${selectedFile}...\`;
 
-      fetch(\`http://${ip_add}:9001/mount?filename=\${encodeURIComponent(selectedFile)}\`, {
+      fetch(\`http://100.88.75.90:9001/mount?filename=\${encodeURIComponent(selectedFile)}\`, {
         method: "POST"
       })
       .then(res => res.json())
@@ -3434,7 +3434,7 @@ resetBtn.addEventListener('click', async () => {
     function unmount() {
       document.getElementById("status").textContent = "Unmounting...";
 
-      fetch("http://${ip_add}:9001/stop", {
+      fetch("http://100.88.75.90:9001/stop", {
         method: "POST"
       })
       .then(res => res.json())
@@ -4073,12 +4073,12 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>`;
-    } else if (isSystemInfo || isUsbSharing || isFirmware || isApc || isBios) {
-      let deviceIp = device.ipAddress.split("/")[0];
+    } else if (isSystemInfo || isUsbSharing || isFirmware || isApc || isBios || isPostcode) {
+      let deviceIp = '100.88.75.90';
       let iframeURL = "";
 
       if (isSystemInfo) {
-        iframeURL = `http://${deviceIp}:8003/`;
+        iframeURL = `http://${deviceIp}:3333/`;
       } else if (isUsbSharing) {
         iframeURL = `http://100.112.10.66:8081/`;
       } else if (isFirmware) {
@@ -4086,7 +4086,9 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (isApc) {
         iframeURL = `http://${deviceIp}:5050/`;
       } else if (isBios) {
-        iframeURL = `http://${deviceIp}:1848/`;
+        iframeURL = `http://100.109.50.57:1800/`;
+      } else if (isPostcode) {
+        iframeURL = `http://${deviceIp}:5015/`;
       }
 
       popupHTML = `<!DOCTYPE html>
@@ -4216,529 +4218,531 @@ document.addEventListener('DOMContentLoaded', () => {
 
 </body>
 </html>`;
-    } else if (isPostcode) {
-      popupHTML = `<!DOCTYPE html>
-  <html>
-  <head>
-  <title>${title}</title>
-  ${postMessageScript}
-  ${timerScript}
-  <style>
-body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #121212;
-      color: #FFFFFF;
-      margin: 0;
-      padding: 0;
-      height: 100vh;
-      overflow: hidden;
-    }
+    } 
+//     else if (isPostcode) {
+//       popupHTML = `<!DOCTYPE html>
+//   <html>
+//   <head>
+//   <title>${title}</title>
+//   ${postMessageScript}
+//   ${timerScript}
+//   <style>
+// body {
+//       font-family: 'Segoe UI', Arial, sans-serif;
+//       background: #121212;
+//       color: #FFFFFF;
+//       margin: 0;
+//       padding: 0;
+//       height: 100vh;
+//       overflow: hidden;
+//     }
  
-    .postcode-container {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      padding: 16px;
-      box-sizing: border-box;
-      gap: 16px;
-      max-width: 2000px;
-      margin: 0 auto;
-    }
+//     .postcode-container {
+//       display: flex;
+//       flex-direction: column;
+//       height: 100%;
+//       padding: 16px;
+//       box-sizing: border-box;
+//       gap: 16px;
+//       max-width: 2000px;
+//       margin: 0 auto;
+//     }
    
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: #1E1E1E;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
+//     .header {
+//       display: flex;
+//       justify-content: space-between;
+//       align-items: center;
+//       padding: 12px 16px;
+//       background: #1E1E1E;
+//       border-radius: 8px;
+//       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+//     }
  
-    .device-info {
-      display: flex;
-      flex-direction: column;
-    }
+//     .device-info {
+//       display: flex;
+//       flex-direction: column;
+//     }
  
-     .device-name-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+//      .device-name-row {
+//       display: flex;
+//       justify-content: space-between;
+//       align-items: center;
+//     }
  
-    #device-timer {
-      margin-left: 10px;
-    }
+//     #device-timer {
+//       margin-left: 10px;
+//     }
  
-    .device-name {
-      font-size: 18px;
-      font-weight: 600;
-      color: #FF6A00;
-      white-space: normal;
-      overflow: visible;
-      text-overflow: unset;
-      word-break: break-word;
-      line-height: 1.2;
-      text-align: center;
-    }
+//     .device-name {
+//       font-size: 18px;
+//       font-weight: 600;
+//       color: #FF6A00;
+//       white-space: normal;
+//       overflow: visible;
+//       text-overflow: unset;
+//       word-break: break-word;
+//       line-height: 1.2;
+//       text-align: center;
+//     }
  
-    .title {
-      font-size: 24px;
-      font-weight: 600;
-      color: #FFFFFF;
-    }
+//     .title {
+//       font-size: 24px;
+//       font-weight: 600;
+//       color: #FFFFFF;
+//     }
  
-    .launch-btn {
-      background: #ff6a00;
-      border: none;
-      color: #FFFFFF;
-      padding: 12px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.3s ease;
-    }
+//     .launch-btn {
+//       background: #ff6a00;
+//       border: none;
+//       color: #FFFFFF;
+//       padding: 12px 16px;
+//       border-radius: 6px;
+//       cursor: pointer;
+//       font-size: 14px;
+//       font-weight: 500;
+//       transition: background 0.3s ease;
+//     }
  
-    .launch-btn:hover {
-      background: #e55a00;
-    }
+//     .launch-btn:hover {
+//       background: #e55a00;
+//     }
  
-    .launch-btn:disabled {
-      background: #666;
-      cursor: not-allowed;
-    }
+//     .launch-btn:disabled {
+//       background: #666;
+//       cursor: not-allowed;
+//     }
  
-    .main-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      text-align: center;
-      margin-top: 20px;
-      width: 100%;
-      flex: 1;
-      overflow: hidden;
-    }
+//     .main-content {
+//       display: flex;
+//       flex-direction: column;
+//       align-items: center;
+//       justify-content: flex-start;
+//       text-align: center;
+//       margin-top: 20px;
+//       width: 100%;
+//       flex: 1;
+//       overflow: hidden;
+//     }
  
-    .postcode-display {
-      background: #1E1E1E;
-      border: 2px solid #0971b3;
-      border-radius: 12px;
-      padding: 20px;
-      margin: 20px;
-      width: calc(100% - 40px);
-      max-width: 800px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      flex: 1;
-      overflow: hidden;
-    }
+//     .postcode-display {
+//       background: #1E1E1E;
+//       border: 2px solid #0971b3;
+//       border-radius: 12px;
+//       padding: 20px;
+//       margin: 20px;
+//       width: calc(100% - 40px);
+//       max-width: 800px;
+//       display: flex;
+//       flex-direction: column;
+//       align-items: center;
+//       justify-content: flex-start;
+//       flex: 1;
+//       overflow: hidden;
+//     }
  
-    .postcode-label {
-      font-size: 18px;
-      color: #BBBBBB;
-      margin-bottom: 15px;
-    }
+//     .postcode-label {
+//       font-size: 18px;
+//       color: #BBBBBB;
+//       margin-bottom: 15px;
+//     }
  
-    .postcode-terminal {
-      width: 100%;
-      max-height: 400px;
-      overflow-y: auto;
-      background: #000000;
-      border: 1px solid #333;
-      border-radius: 6px;
-      padding: 15px;
-      font-family: 'Courier New', monospace;
-      font-size: 16px;
-      line-height: 1.4;
-    }
+//     .postcode-terminal {
+//       width: 100%;
+//       max-height: 400px;
+//       overflow-y: auto;
+//       background: #000000;
+//       border: 1px solid #333;
+//       border-radius: 6px;
+//       padding: 15px;
+//       font-family: 'Courier New', monospace;
+//       font-size: 16px;
+//       line-height: 1.4;
+//     }
  
-    .postcode-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
+//     .postcode-list {
+//       list-style: none;
+//       padding: 0;
+//       margin: 0;
+//     }
  
-    .postcode-item {
-      color: #00ff00;
-      padding: 2px 0;
-      border-left: 3px solid transparent;
-      padding-left: 10px;
-      animation: fadeIn 0.3s ease-in;
-    }
+//     .postcode-item {
+//       color: #00ff00;
+//       padding: 2px 0;
+//       border-left: 3px solid transparent;
+//       padding-left: 10px;
+//       animation: fadeIn 0.3s ease-in;
+//     }
  
-    .postcode-item.current {
-      color: #ff6a00;
-      border-left-color: #ff6a00;
-      font-weight: bold;
-    }
+//     .postcode-item.current {
+//       color: #ff6a00;
+//       border-left-color: #ff6a00;
+//       font-weight: bold;
+//     }
  
-    .postcode-item.final {
-      color: #ffffff;
-      background: #ff6a00;
-      padding: 5px 10px;
-      border-radius: 4px;
-      margin: 5px 0;
-      animation: pulse 0.5s ease-in-out;
-    }
+//     .postcode-item.final {
+//       color: #ffffff;
+//       background: #ff6a00;
+//       padding: 5px 10px;
+//       border-radius: 4px;
+//       margin: 5px 0;
+//       animation: pulse 0.5s ease-in-out;
+//     }
  
-    .status-message {
-      font-size: 16px;
-      color: #BBBBBB;
-      margin-top: 20px;
-      min-height: 20px;
-    }
+//     .status-message {
+//       font-size: 16px;
+//       color: #BBBBBB;
+//       margin-top: 20px;
+//       min-height: 20px;
+//     }
  
-    .loading {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255,255,255,0.3);
-      border-radius: 50%;
-      border-top-color: #ff6a00;
-      animation: spin 1s ease-in-out infinite;
-      margin-right: 10px;
-    }
+//     .loading {
+//       display: inline-block;
+//       width: 20px;
+//       height: 20px;
+//       border: 3px solid rgba(255,255,255,0.3);
+//       border-radius: 50%;
+//       border-top-color: #ff6a00;
+//       animation: spin 1s ease-in-out infinite;
+//       margin-right: 10px;
+//     }
    
-    .controls {
-      display: flex;
-      gap: 12px;
-    }
+//     .controls {
+//       display: flex;
+//       gap: 12px;
+//     }
  
-  .refresh-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #2A2A2A;
-  border: none;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
+//   .refresh-btn {
+//   display: flex;
+//   align-items: center;
+//   gap: 6px;
+//   background: #2A2A2A;
+//   border: none;
+//   color: white;
+//   padding: 8px 16px;
+//   border-radius: 6px;
+//   cursor: pointer;
+//   transition: all 0.2s;
+// }
  
-.refresh-btn:hover {
-  background: #FF6A00;
-}
+// .refresh-btn:hover {
+//   background: #FF6A00;
+// }
  
-.refresh-btn.loading {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
+// .refresh-btn.loading {
+//   opacity: 0.7;
+//   cursor: not-allowed;
+// }
  
-.refresh-spinner, .loading-spinner {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  border: 3px solid rgba(255,255,255,0.3);
-  border-radius: 50%;
-  border-top-color: #fff;
-  animation: spin 1s ease-in-out infinite;
-}
+// .refresh-spinner, .loading-spinner {
+//   display: inline-block;
+//   width: 24px;
+//   height: 24px;
+//   border: 3px solid rgba(255,255,255,0.3);
+//   border-radius: 50%;
+//   border-top-color: #fff;
+//   animation: spin 1s ease-in-out infinite;
+// }
  
-.loading-spinner {
-  margin: 20px auto;
-  display: block;
-  width: 40px;
-  height: 40px;
-  border-width: 4px;
-}
+// .loading-spinner {
+//   margin: 20px auto;
+//   display: block;
+//   width: 40px;
+//   height: 40px;
+//   border-width: 4px;
+// }
  
-.feed-Placeholder {
-  color: #aaa;
-  text-align: center;
-  font-size: 14px;
-}
+// .feed-Placeholder {
+//   color: #aaa;
+//   text-align: center;
+//   font-size: 14px;
+// }
  
-.alert {
-  position: fixed;
-  top: 80px;
-  right: 30px;
-  padding: 12px 16px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  z-index: 1000;
-  max-width: 300px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-}
+// .alert {
+//   position: fixed;
+//   top: 80px;
+//   right: 30px;
+//   padding: 12px 16px;
+//   border-radius: 4px;
+//   display: flex;
+//   align-items: center;
+//   z-index: 1000;
+//   max-width: 300px;
+//   box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+// }
  
-.alert-success {
-  background-color: #4CAF50;
-  color: white;
-}
+// .alert-success {
+//   background-color: #4CAF50;
+//   color: white;
+// }
  
-.alert-error {
-  background-color: #F44336;
-  color: white;
-}
+// .alert-error {
+//   background-color: #F44336;
+//   color: white;
+// }
  
-.alert-info {
-  background-color: #2196F3;
-  color: white;
-}
+// .alert-info {
+//   background-color: #2196F3;
+//   color: white;
+// }
  
-.alert-warning {
-  background-color: #FF9800;
-  color: white;
-}
+// .alert-warning {
+//   background-color: #FF9800;
+//   color: white;
+// }
  
-.alert-icon {
-  margin-right: 8px;
-  font-weight: bold;
-}
+// .alert-icon {
+//   margin-right: 8px;
+//   font-weight: bold;
+// }
  
-.cursor {
-  animation: blink 1s infinite;
-}
+// .cursor {
+//   animation: blink 1s infinite;
+// }
  
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+//     @keyframes spin {
+//       to { transform: rotate(360deg); }
+//     }
  
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateX(-10px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
+//     @keyframes fadeIn {
+//       from { opacity: 0; transform: translateX(-10px); }
+//       to { opacity: 1; transform: translateX(0); }
+//     }
  
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
+//     @keyframes pulse {
+//       0%, 100% { transform: scale(1); }
+//       50% { transform: scale(1.05); }
+//     }
  
-    @keyframes blink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
-    }
+//     @keyframes blink {
+//       0%, 50% { opacity: 1; }
+//       51%, 100% { opacity: 0; }
+//     }
  
-    .hidden {
-      display: none;
-    }
+//     .hidden {
+//       display: none;
+//     }
  
-    @media (max-width: 768px) {
-      .header {
-        padding: 15px 20px;
-      }
+//     @media (max-width: 768px) {
+//       .header {
+//         padding: 15px 20px;
+//       }
      
-      .title {
-        font-size: 20px;
-      }
+//       .title {
+//         font-size: 20px;
+//       }
      
-      .launch-btn {
-        padding: 10px 20px;
-        font-size: 14px;
-      }
+//       .launch-btn {
+//         padding: 10px 20px;
+//         font-size: 14px;
+//       }
      
-      .postcode-display {
-        margin: 10px;
-        padding: 15px;
-      }
+//       .postcode-display {
+//         margin: 10px;
+//         padding: 15px;
+//       }
      
-      .postcode-terminal {
-        font-size: 14px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="postcode-container">
-    <div class="header">
-        <div class="device-info">
-          <div class="device-name-row">
-            <div class="device-name">${device.name}</div>
-            <div id="device-timer">--:--:--</div>
-          </div>
-        </div>
-        <div class="controls">
-        <button class="refresh-btn" id="refresh-btn">
-          Reset
-        </button>
-        <button class="launch-btn" id="launch-btn">Start Reading</button>
-        </div>
-      </div>
+//       .postcode-terminal {
+//         font-size: 14px;
+//       }
+//     }
+//   </style>
+// </head>
+// <body>
+//   <div class="postcode-container">
+//     <div class="header">
+//         <div class="device-info">
+//           <div class="device-name-row">
+//             <div class="device-name">${device.name}</div>
+//             <div id="device-timer">--:--:--</div>
+//           </div>
+//         </div>
+//         <div class="controls">
+//         <button class="refresh-btn" id="refresh-btn">
+//           Reset
+//         </button>
+//         <button class="launch-btn" id="launch-btn">Start Reading</button>
+//         </div>
+//       </div>
  
-  <div class="main-content">
-    <div class="postcode-display">
-      <div class="postcode-label">Post Code Terminal</div>
-      <div class="postcode-terminal">
-        <ul class="postcode-list" id="postcode-list">
-          <li class="feed-Placeholder">Click "Start Reading" to begin scanning postcodes...</li>
-        </ul>
-        <div class="cursor" id="cursor" style="display: none;">_</div>
-      </div>
-      <div class="status-message" id="status-message">Ready to scan</div>
-    </div>
-  </div>
- </div>
+//   <div class="main-content">
+//     <div class="postcode-display">
+//       <div class="postcode-label">Post Code Terminal</div>
+//       <div class="postcode-terminal">
+//         <ul class="postcode-list" id="postcode-list">
+//           <li class="feed-Placeholder">Click "Start Reading" to begin scanning postcodes...</li>
+//         </ul>
+//         <div class="cursor" id="cursor" style="display: none;">_</div>
+//       </div>
+//       <div class="status-message" id="status-message">Ready to scan</div>
+//     </div>
+//   </div>
+//  </div>
  
-  <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const launchBtn = document.getElementById('launch-btn');
-    const refreshBtn = document.getElementById('refresh-btn');
-    const postcodeList = document.getElementById('postcode-list');
-    const statusMessage = document.getElementById('status-message');
-    const cursor = document.getElementById('cursor');
-    let isPolling = false;
-    let pollInterval;
+//   <script>
+//   document.addEventListener('DOMContentLoaded', () => {
+//     const launchBtn = document.getElementById('launch-btn');
+//     const refreshBtn = document.getElementById('refresh-btn');
+//     const postcodeList = document.getElementById('postcode-list');
+//     const statusMessage = document.getElementById('status-message');
+//     const cursor = document.getElementById('cursor');
+//     let isPolling = false;
+//     let pollInterval;
  
-    // LAUNCH BUTTON FUNCTIONALITY
-    launchBtn.addEventListener('click', async () => {
-      if (isPolling) return;
+//     // LAUNCH BUTTON FUNCTIONALITY
+//     launchBtn.addEventListener('click', async () => {
+//       if (isPolling) return;
      
-      startReading();
-    });
+//       startReading();
+//     });
  
-    function startReading() {
-      launchBtn.disabled = true;
-      launchBtn.innerHTML = '<span class="loading"></span>Starting...';
-      statusMessage.textContent = 'Initializing reading process...';
+//     function startReading() {
+//       launchBtn.disabled = true;
+//       launchBtn.innerHTML = '<span class="loading"></span>Starting...';
+//       statusMessage.textContent = 'Initializing reading process...';
      
-      // Clear previous results
-      postcodeList.innerHTML = '';
-      cursor.style.display = 'block';
+//       // Clear previous results
+//       postcodeList.innerHTML = '';
+//       cursor.style.display = 'block';
      
-      fetch('http://100.109.50.57:5010/get_data')
-        .then(response => response.json())
-        .then(data => {
-          statusMessage.textContent = 'Started reading...';
-          isPolling = true;
-          pollForUpdates();
-        })
-        .catch(error => {
-          console.error('Error starting reading:', error);
-          statusMessage.textContent = 'Failed to start reading process';
-          launchBtn.disabled = false;
-          launchBtn.textContent = 'Start Reading';
-          cursor.style.display = 'none';
-        });
-    }
+//       fetch('http://100.88.75.90:5010/get_data')
+//         .then(response => response.json())
+//         .then(data => {
+//           statusMessage.textContent = 'Started reading...';
+//           isPolling = true;
+//           pollForUpdates();
+//         })
+//         .catch(error => {
+//           console.error('Error starting reading:', error);
+//           statusMessage.textContent = 'Failed to start reading process';
+//           launchBtn.disabled = false;
+//           launchBtn.textContent = 'Start Reading';
+//           cursor.style.display = 'none';
+//         });
+//     }
  
-    function pollForUpdates() {
-      if (!isPolling) return;
+//     function pollForUpdates() {
+//       if (!isPolling) return;
      
-      fetch('http://100.109.50.57:5010/poll_data')
-        .then(response => response.json())
-        .then(data => {
-          // Clear the list and add all postcodes
-          postcodeList.innerHTML = '';
+//       fetch('http://100.88.75.90:5010/poll_data')
+//         .then(response => response.json())
+//         .then(data => {
+//           // Clear the list and add all postcodes
+//           postcodeList.innerHTML = '';
          
-          if (data.postcodes && data.postcodes.length > 0) {
-            data.postcodes.forEach((code, index) => {
-              const li = document.createElement('li');
-              li.className = 'postcode-item';
+//           if (data.postcodes && data.postcodes.length > 0) {
+//             data.postcodes.forEach((code, index) => {
+//               const li = document.createElement('li');
+//               li.className = 'postcode-item';
              
-              if (data.status === "success" && index === data.postcodes.length - 1) {
-                // Final postcode - highlight it
-                li.className += ' final';
-                li.textContent = \`\${code} (FINAL)\`;
-              } else if (index === data.postcodes.length - 1) {
-                // Current/latest postcode
-                li.className += ' current';
-                li.textContent = \`> \${code}\`;
-              } else {
-                // Previous postcodes
-                li.textContent = \`  \${code}\`;
-              }
+//               if (data.status === "success" && index === data.postcodes.length - 1) {
+//                 // Final postcode - highlight it
+//                 li.className += ' final';
+//                 li.textContent = \`\${code} (FINAL)\`;
+//               } else if (index === data.postcodes.length - 1) {
+//                 // Current/latest postcode
+//                 li.className += ' current';
+//                 li.textContent = \`> \${code}\`;
+//               } else {
+//                 // Previous postcodes
+//                 li.textContent = \`  \${code}\`;
+//               }
              
-              postcodeList.appendChild(li);
-            });
-          }
+//               postcodeList.appendChild(li);
+//             });
+//           }
          
-          // Scroll to bottom to show latest
-          const terminal = document.querySelector('.postcode-terminal');
-          terminal.scrollTop = terminal.scrollHeight;
+//           // Scroll to bottom to show latest
+//           const terminal = document.querySelector('.postcode-terminal');
+//           terminal.scrollTop = terminal.scrollHeight;
          
-          if (data.status === "success") {
-            statusMessage.textContent = ' Done! Final postcode received.';
-            cursor.style.display = 'none';
-            isPolling = false;
-            launchBtn.disabled = false;
-            launchBtn.textContent = 'Start Reading';
+//           if (data.status === "success") {
+//             statusMessage.textContent = ' Done! Final postcode received.';
+//             cursor.style.display = 'none';
+//             isPolling = false;
+//             launchBtn.disabled = false;
+//             launchBtn.textContent = 'Start Reading';
            
-            // Show success alert
-            showAlert('Reading completed successfully!', 'success');
-          } else {
-            statusMessage.textContent = \`Reading... (\${data.postcodes?.length || 0} postcodes found)\`;
-            // Continue polling
-            pollInterval = setTimeout(pollForUpdates, 1000);
-          }
-        })
-        .catch(error => {
-          console.error('Error polling data:', error);
-          statusMessage.textContent = 'Error occurred during reading';
-          cursor.style.display = 'none';
-          isPolling = false;
-          launchBtn.disabled = false;
-          launchBtn.textContent = 'Start Reading';
-          showAlert('Error occurred during reading', 'error');
-        });
-    }
+//             // Show success alert
+//             showAlert('Reading completed successfully!', 'success');
+//           } else {
+//             statusMessage.textContent = \`Reading... (\${data.postcodes?.length || 0} postcodes found)\`;
+//             // Continue polling
+//             pollInterval = setTimeout(pollForUpdates, 1000);
+//           }
+//         })
+//         .catch(error => {
+//           console.error('Error polling data:', error);
+//           statusMessage.textContent = 'Error occurred during reading';
+//           cursor.style.display = 'none';
+//           isPolling = false;
+//           launchBtn.disabled = false;
+//           launchBtn.textContent = 'Start Reading';
+//           showAlert('Error occurred during reading', 'error');
+//         });
+//     }
  
-    // REFRESH BUTTON FUNCTIONALITY
-    refreshBtn.addEventListener('click', async () => {
-      // Stop polling if running
-      if (isPolling) {
-        isPolling = false;
-        clearTimeout(pollInterval);
-        launchBtn.disabled = false;
-        launchBtn.textContent = 'Start Reading';
-        cursor.style.display = 'none';
-      }
+//     // REFRESH BUTTON FUNCTIONALITY
+//     refreshBtn.addEventListener('click', async () => {
+//       // Stop polling if running
+//       if (isPolling) {
+//         isPolling = false;
+//         clearTimeout(pollInterval);
+//         launchBtn.disabled = false;
+//         launchBtn.textContent = 'Start Reading';
+//         cursor.style.display = 'none';
+//       }
      
-      refreshBtn.disabled = true;
-      refreshBtn.classList.add('loading');
+//       refreshBtn.disabled = true;
+//       refreshBtn.classList.add('loading');
  
-      try {
-        const response = await fetch('http://100.109.50.57:8001/power/reset', {
-          method: 'GET',
-        });
+//       try {
+//         const response = await fetch('http://100.109.50.57:8001/power/reset', {
+//           method: 'GET',
+//         });
  
-        if (!response.ok) {
-          throw new Error("HTTP error! Status: " + response.status);
-        }
+//         if (!response.ok) {
+//           throw new Error("HTTP error! Status: " + response.status);
+//         }
  
-        // Clear the terminal
-        postcodeList.innerHTML = '<li class="feed-Placeholder">Device reset. Click "Start Reading" to begin scanning...</li>';
-        statusMessage.textContent = 'Device reset successfully';
+//         // Clear the terminal
+//         postcodeList.innerHTML = '<li class="feed-Placeholder">Device reset. Click "Start Reading" to begin scanning...</li>';
+//         statusMessage.textContent = 'Device reset successfully';
        
-        showAlert('Device power reset successfully.', 'success');
-      } catch (error) {
-        console.error('Error refreshing device:', error);
-        showAlert('Failed to reset power.', 'error');
-      } finally {
-        refreshBtn.disabled = false;
-        refreshBtn.classList.remove('loading');
-      }
-    });
+//         showAlert('Device power reset successfully.', 'success');
+//       } catch (error) {
+//         console.error('Error refreshing device:', error);
+//         showAlert('Failed to reset power.', 'error');
+//       } finally {
+//         refreshBtn.disabled = false;
+//         refreshBtn.classList.remove('loading');
+//       }
+//     });
  
-    // Alert helper function
-    function showAlert(message, type = 'info') {
-      const alertBox = document.createElement('div');
-      alertBox.className = "alert alert-" + type;
-      alertBox.innerHTML = '<span class="alert-icon">!</span>' + message;
+//     // Alert helper function
+//     function showAlert(message, type = 'info') {
+//       const alertBox = document.createElement('div');
+//       alertBox.className = "alert alert-" + type;
+//       alertBox.innerHTML = '<span class="alert-icon">!</span>' + message;
  
-      document.body.appendChild(alertBox);
+//       document.body.appendChild(alertBox);
  
-      setTimeout(function() {
-        alertBox.remove();
-      }, 4000);
-    }
+//       setTimeout(function() {
+//         alertBox.remove();
+//       }, 4000);
+//     }
  
-    // Stop polling when page is unloaded
-    window.addEventListener('beforeunload', () => {
-      isPolling = false;
-      clearTimeout(pollInterval);
-    });
-  });
-</script>
+//     // Stop polling when page is unloaded
+//     window.addEventListener('beforeunload', () => {
+//       isPolling = false;
+//       clearTimeout(pollInterval);
+//     });
+//   });
+// </script>
  
-</body>
-</html>`;
-    } else {
+// </body>
+// </html>`;
+//     }
+     else {
       popupHTML = `<!DOCTYPE html>
 <html>
 <head>
